@@ -45,6 +45,25 @@ def delay_summary(start: str, end: str, state: str | None = None) -> dict:
     }
 
 
+RATES = {
+    "standard": [(3, 0.05), (7, 0.10), (10**6, 0.20)],
+    "premium":  [(3, 0.10), (7, 0.20), (10**6, 0.30)],
+}
+CAP = 100.0
+
+
+def compensation_estimate(days_late: int, order_value: float, tier: str = "standard") -> dict:
+    """Credit owed for a late order. Pure math, no AI guessing money."""
+    if tier not in RATES or not (0 <= days_late <= 365) or not (0 <= order_value <= 100_000):
+        raise ValueError("invalid input")
+    if days_late == 0:
+        return {"credit": 0.0, "rate": 0.0}
+    rate = next(r for limit, r in RATES[tier] if days_late <= limit)
+    return {"days_late": days_late, "tier": tier, "rate": rate,
+            "credit": round(min(order_value * rate, CAP), 2)}
+
+
 if __name__ == "__main__":
     print(delay_summary("2018-03-01", "2018-04-01", "SP"))
-    print(delay_summary("2018-03-01", "2018-04-01", "MA"))
+    print(compensation_estimate(5, 150, "premium"))
+    print(compensation_estimate(10, 5000, "premium"))
