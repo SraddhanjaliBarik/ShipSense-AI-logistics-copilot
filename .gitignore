@@ -1,0 +1,8 @@
+.env
+*.json
+*.csv
+data/
+__pycache__/
+.venv/
+.DS_Store
+.idea/
