@@ -1,16 +1,20 @@
 import re
+from pathlib import Path
+
 import pandas as pd
+
+BASE = Path(__file__).resolve().parents[2]  # project root (shipsense/)
 
 _STATE_RE = re.compile(r"^[A-Z]{2}$")
 
 
 def _load():
     orders = pd.read_csv(
-        "data/olist_orders_dataset.csv",
+        BASE / "data" / "olist_orders_dataset.csv",
         parse_dates=["order_purchase_timestamp",
                      "order_delivered_customer_date",
                      "order_estimated_delivery_date"])
-    customers = pd.read_csv("data/olist_customers_dataset.csv")
+    customers = pd.read_csv(BASE / "data" / "olist_customers_dataset.csv")
     df = orders[orders["order_status"] == "delivered"].dropna(
         subset=["order_delivered_customer_date"]).copy()
     df["delay_days"] = (df["order_delivered_customer_date"]
