@@ -1,51 +1,42 @@
+import os
 import re
-from pathlib import Path
+from datetime import date
 
-import pandas as pd
+import psycopg
+from dotenv import load_dotenv
 
-BASE = Path(__file__).resolve().parents[2]  # project root (shipsense/)
+load_dotenv()
 
 _STATE_RE = re.compile(r"^[A-Z]{2}$")
 
 
-def _load():
-    orders = pd.read_csv(
-        BASE / "data" / "olist_orders_dataset.csv",
-        parse_dates=["order_purchase_timestamp",
-                     "order_delivered_customer_date",
-                     "order_estimated_delivery_date"])
-    customers = pd.read_csv(BASE / "data" / "olist_customers_dataset.csv")
-    df = orders[orders["order_status"] == "delivered"].dropna(
-        subset=["order_delivered_customer_date"]).copy()
-    df["delay_days"] = (df["order_delivered_customer_date"]
-                        - df["order_estimated_delivery_date"]).dt.days
-    df["is_late"] = df["delay_days"] > 0
-    return df.merge(customers[["customer_id", "customer_state"]], on="customer_id")
-
-
-DATA = _load()
+def _conn():
+    return psycopg.connect(os.environ["APP_DATABASE_URL"])
 
 
 def delay_summary(start: str, end: str, state: str | None = None) -> dict:
     """Late-delivery stats for orders purchased in [start, end)."""
-    s, e = pd.Timestamp(start), pd.Timestamp(end)
+    s, e = date.fromisoformat(start), date.fromisoformat(end)
     if not (s < e):
         raise ValueError("start must be before end")
-    df = DATA[(DATA["order_purchase_timestamp"] >= s)
-              & (DATA["order_purchase_timestamp"] < e)]
     if state is not None:
         state = state.upper()
         if not _STATE_RE.match(state):
             raise ValueError("invalid state")
-        df = df[df["customer_state"] == state]
-    n = len(df)
-    late = int(df["is_late"].sum())
+    with _conn() as conn:
+        n, late, avg_late = conn.execute(
+            """SELECT count(*),
+                      count(*) FILTER (WHERE is_late),
+                      round(avg(delay_days) FILTER (WHERE is_late), 1)
+               FROM shipments
+               WHERE purchase_ts >= %(s)s AND purchase_ts < %(e)s
+                 AND (%(st)s::text IS NULL OR customer_state = %(st)s)""",
+            {"s": s, "e": e, "st": state}).fetchone()
     return {
         "delivered": n,
         "late": late,
         "late_rate_pct": round(100 * late / n, 1) if n else None,
-        "avg_days_late_when_late": (round(float(df.loc[df["is_late"], "delay_days"].mean()), 1)
-                                    if late else None),
+        "avg_days_late_when_late": float(avg_late) if avg_late is not None else None,
     }
 
 
@@ -70,4 +61,3 @@ def compensation_estimate(days_late: int, order_value: float, tier: str = "stand
 if __name__ == "__main__":
     print(delay_summary("2018-03-01", "2018-04-01", "SP"))
     print(compensation_estimate(5, 150, "premium"))
-    print(compensation_estimate(10, 5000, "premium"))
