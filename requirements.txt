@@ -5,3 +5,5 @@ mcp<2
 psycopg[binary]
 fastembed
 pytest
+fastapi
+uvicorn[standard]

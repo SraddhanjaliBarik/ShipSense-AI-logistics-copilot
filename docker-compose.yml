@@ -1,0 +1,23 @@
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_PASSWORD: devpassword
+      POSTGRES_DB: logistics
+    ports:
+      - "5433:5432"
+    volumes:
+      - shipsense_pgdata:/var/lib/postgresql/data
+
+  api:
+    build: .
+    environment:
+      APP_DATABASE_URL: postgresql://kb_app:apppassword@db:5432/logistics
+    ports:
+      - "8000:8000"
+    depends_on:
+      - db
+
+volumes:
+  shipsense_pgdata:
+    external: true
