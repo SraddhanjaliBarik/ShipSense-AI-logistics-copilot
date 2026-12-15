@@ -2,3 +2,6 @@ pandas
 anthropic
 python-dotenv
 mcp<2
+psycopg[binary]
+fastembed
+pytest
