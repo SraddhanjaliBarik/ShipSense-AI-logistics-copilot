@@ -25,6 +25,11 @@ def get_policy() -> str:
     """The delivery SLA and compensation policy text."""
     return POLICY
 
+@mcp.tool()
+def search_policies(query: str) -> list[dict]:
+    """Semantic search over delivery policy documents."""
+    return tools.search_policies(query)
+
 
 if __name__ == "__main__":
     mcp.run()

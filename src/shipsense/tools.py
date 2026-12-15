@@ -1,7 +1,8 @@
 import os
 import re
 from datetime import date
-
+from functools import lru_cache
+from fastembed import TextEmbedding
 import psycopg
 from dotenv import load_dotenv
 
@@ -56,8 +57,25 @@ def compensation_estimate(days_late: int, order_value: float, tier: str = "stand
     rate = next(r for limit, r in RATES[tier] if days_late <= limit)
     return {"days_late": days_late, "tier": tier, "rate": rate,
             "credit": round(min(order_value * rate, CAP), 2)}
+@lru_cache(maxsize=1)
+def _embedder():
+    return TextEmbedding("BAAI/bge-small-en-v1.5")
+
+
+def search_policies(query: str, k: int = 3) -> list[dict]:
+    """Semantic search over policy documents."""
+    k = max(1, min(int(k), 5))
+    vec = str([float(x) for x in next(iter(_embedder().embed([query[:1000]])))])
+    with _conn() as conn:
+        rows = conn.execute(
+            """SELECT doc_title, section, content, 1 - (embedding <=> %s::vector)
+               FROM policy_chunks ORDER BY embedding <=> %s::vector LIMIT %s""",
+            (vec, vec, k)).fetchall()
+    return [{"doc": r[0], "section": r[1], "content": r[2], "score": round(float(r[3]), 3)}
+            for r in rows]
 
 
 if __name__ == "__main__":
     print(delay_summary("2018-03-01", "2018-04-01", "SP"))
     print(compensation_estimate(5, 150, "premium"))
+    print(search_policies("What if a storm shuts the port?")[0]["section"])
