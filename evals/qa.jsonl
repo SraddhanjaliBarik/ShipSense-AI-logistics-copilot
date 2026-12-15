@@ -1,0 +1,14 @@
+{"q": "How much credit does a premium customer get for 5 days late?", "expect": "2. Compensation tiers"}
+{"q": "What is the compensation for a standard customer 9 days late?", "expect": "2. Compensation tiers"}
+{"q": "Is credit capped per order?", "expect": "2. Compensation tiers"}
+{"q": "Do I get compensation if a storm shuts the port?", "expect": "3. Exclusions"}
+{"q": "Is there compensation if the customer typed a wrong address?", "expect": "3. Exclusions"}
+{"q": "When is an order considered late?", "expect": "1. Delivery promise"}
+{"q": "What is the estimated delivery date based on?", "expect": "1. Delivery promise"}
+{"q": "When should we escalate to the carrier manager?", "expect": "1. When to escalate"}
+{"q": "What share of late orders triggers escalation?", "expect": "1. When to escalate"}
+{"q": "What do we send the carrier when escalating?", "expect": "2. Escalation steps"}
+{"q": "How long does the carrier have to send a root-cause report?", "expect": "2. Escalation steps"}
+{"q": "How many days do customers have to return an item?", "expect": "1. Return window"}
+{"q": "Can I return a used item?", "expect": "1. Return window"}
+{"q": "How fast are refunds paid after a return?", "expect": "2. Refund timing"}
