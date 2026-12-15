@@ -1,8 +1,7 @@
 from pathlib import Path
 
-from mcp.server.fastmcp import FastMCP
-
 import tools
+from mcp.server.fastmcp import FastMCP
 
 mcp = FastMCP("shipsense")
 POLICY = (Path(__file__).resolve().parents[2] / "policies" / "sla_compensation.md").read_text()

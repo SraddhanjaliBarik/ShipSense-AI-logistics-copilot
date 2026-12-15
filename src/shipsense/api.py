@@ -1,6 +1,5 @@
-from fastapi import FastAPI, HTTPException, Query
-
 import tools
+from fastapi import FastAPI, HTTPException, Query
 
 app = FastAPI(title="ShipSense")
 

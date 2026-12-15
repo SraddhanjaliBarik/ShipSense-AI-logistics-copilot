@@ -42,10 +42,9 @@ with psycopg.connect(os.environ["DATABASE_URL"]) as conn:
             delay_days     INT NOT NULL,
             is_late        BOOLEAN NOT NULL
         )""")
-    with conn.cursor() as cur:
-        with cur.copy("COPY shipments FROM STDIN") as copy:
-            for row in rows:
-                copy.write_row(row)
+    with conn.cursor() as cur, cur.copy("COPY shipments FROM STDIN") as copy:
+        for row in rows:
+            copy.write_row(row)
     conn.execute("CREATE INDEX ON shipments (customer_state, purchase_ts)")
     n, rate = conn.execute(
         "SELECT count(*), round(100.0 * avg(is_late::int), 1) FROM shipments"

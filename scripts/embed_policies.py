@@ -13,7 +13,7 @@ model = TextEmbedding("BAAI/bge-small-en-v1.5")  # 384 dimensions
 chunks = []
 for path in sorted((BASE / "policies").glob("*.md")):
     text = path.read_text()
-    title = re.search(r"^# (.+)$", text, re.M).group(1)
+    title = re.search(r"^# (.+)$", text, re.MULTILINE).group(1)
     for part in re.split(r"(?m)^## ", text)[1:]:
         heading, _, body = part.partition("\n")
         chunks.append((title, heading.strip(), f"{title} - {heading.strip()}\n{body.strip()}"))

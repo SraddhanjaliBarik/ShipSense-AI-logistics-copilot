@@ -2,9 +2,10 @@ import os
 import re
 from datetime import date
 from functools import lru_cache
-from fastembed import TextEmbedding
+
 import psycopg
 from dotenv import load_dotenv
+from fastembed import TextEmbedding
 
 load_dotenv()
 
