@@ -1,6 +1,8 @@
 # ShipSense
 
-AI copilot for shipment delays: SQL analytics on 96k orders plus semantic search over policy documents, exposed through MCP.
+![CI](https://github.com/SraddhanjaliBarik/ShipSense-AI-logistics-copilot/actions/workflows/ci.yml/badge.svg)
+
+AI copilot for shipment delays: SQL analytics on 96k orders plus semantic search over policy documents, exposed through MCP and a REST API.
 
 ## Architecture
 
@@ -10,6 +12,7 @@ AI copilot for shipment delays: SQL analytics on 96k orders plus semantic search
                                    |
                          tools.py (validated, parameterized)
                                    |- MCP server (stdio)
+                                   |- FastAPI service (Docker)
                                    '- LLM agent (agent.py)
 
 ## Tools
@@ -27,23 +30,4 @@ AI copilot for shipment delays: SQL analytics on 96k orders plus semantic search
 ## Evaluation
 - Retrieval: hit@1 = 93% (13/14), hit@3 = 100% (14/14) on 14 questions over 7 policy sections
 - Reconciliation: Postgres results match the original pandas analysis (2,971 orders, 9.4% late for SP in March 2018)
-- 5 unit tests for input validation and compensation logic
-
-## Security design
-- The LLM never writes SQL; it calls allow-listed tools only
-- All inputs validated; all SQL parameterized
-- App connects as a read-only Postgres role with a 5s statement timeout
-- Money is computed by code, never by the model
-- Secrets live in `.env` (git-ignored)
-
-## Run it
-    docker run -d --name shipsense-pg -e POSTGRES_PASSWORD=devpassword -e POSTGRES_DB=logistics -p 5433:5432 pgvector/pgvector:pg16
-    pip install -r requirements.txt
-    python scripts/load_data.py
-    python scripts/embed_policies.py
-    pytest -q
-    python evals/eval_retrieval.py
-    python scripts/test_mcp.py
-
-## Data
-Olist Brazilian E-commerce dataset (CC BY-NC-SA 4.0). Policy documents are synthetic.
+- 5 unit tests for input
