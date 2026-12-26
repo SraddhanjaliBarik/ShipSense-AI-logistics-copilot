@@ -6,14 +6,18 @@ AI copilot for shipment delays: SQL analytics on 96k orders plus semantic search
 
 ## Architecture
 
-    Olist CSVs -> load_data.py -> Postgres (Docker)
-                                   |- shipments        (SQL facts)
+        Olist CSVs -> load_data.py -> Postgres (Docker)
+         |                         |- shipments        (SQL facts)
+         |
+         '-> Databricks (bronze -> silver -> gold, quality gates)
+             gold_shipments: verified parallel pipeline (96,470 rows, 6.8% late)
+
     policies/*.md -> embed_policies.py -> policy_chunks (pgvector, local embeddings)
                                    |
                          tools.py (validated, parameterized)
                                    |- MCP server (stdio)
                                    |- FastAPI service (Docker)
-                                   '- LLM agent (agent.py)
+                                   '- LLM agent (agent.py, untested)
 
 ## Tools
 - `delay_summary`: late-delivery stats by date range and Brazilian state (SQL)
