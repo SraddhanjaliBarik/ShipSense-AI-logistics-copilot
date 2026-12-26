@@ -31,3 +31,6 @@ AI copilot for shipment delays: SQL analytics on 96k orders plus semantic search
 - Retrieval: hit@1 = 93% (13/14), hit@3 = 100% (14/14) on 14 questions over 7 policy sections
 - Reconciliation: Postgres results match the original pandas analysis (2,971 orders, 9.4% late for SP in March 2018)
 - 5 unit tests for input
+- - Databricks ETL (bronze/silver/gold with 4 data-quality gates) reproduces the same 96,470 rows and 6.8% late rate as the pandas and Postgres paths
+
+![Databricks run](docs/databricks_run.png)
